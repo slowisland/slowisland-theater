@@ -1,5 +1,5 @@
 /**
- * 慢島劇團 Slow Island Theatre - 互動核心邏輯
+ * 慢島劇團 Slow Island Theatre Group - 互動核心邏輯
  */
 
 // 劇目資料庫（嚴格依演出年序由新到舊排列：2026 -> 2008）
@@ -29,7 +29,7 @@ const productions = [
     ],
     photoCredit: "唐健哲、慢島劇團",
     description: "以家族食譜為線索，深入台灣的滇緬泰邊境移民聚落。跨世代滇緬移民與新住民二代的生命溯源，藉由一道道南薑、香茅與香料的撲鼻香氣，在舞台上熬煮出被主流歷史遺忘的流離故事。",
-    enDescription: "Tracing family recipes into Taiwan's Yunnan-Burmese-Thai borderland communities, reclaiming ancestral roots through simmering spices.",
+    enDescription: "This production traces family recipes into Taiwan's Yunnan-Burmese-Thai borderland communities, reclaiming ancestral roots through simmering spices.",
     director: "姜富琴",
     playwright: "姜富琴 / 製作人：林欣怡",
     bookUrl: "https://www.books.com.tw/products/0011049232?srsltid=AfmBOopPQ7z_6pL5QOyTnyilCyWtgiE9WIKGb8Yc5oU34VxaD9fnF5SE",
@@ -511,7 +511,7 @@ const productions = [
     ],
     photoCredit: "國家兩廳院提供",
     description: "兩廳院秋天藝術節跨國旗艦共製計畫，林欣怡擔任台灣導演、慢島劇團擔任製作執行。由英國導演 Katie Mitchell 與劇作家 Miranda Rose Hall 發起之跨國永續戲劇。演出現場全數電力皆由單車人力踩踏即時發電供應，在極低碳排的劇場形式中，直面全球第六次物種大滅絕的生態危機與人類責任。",
-    enDescription: "A flagship sustainable international co-production initiated by British director Katie Mitchell and playwright Miranda Rose Hall, directed in Taiwan by Lin Hsin-yi with Slow Island Theatre. Powered entirely by live cycling generators on stage, this ultra-low-carbon production confronts the sixth mass extinction and humanity's planetary responsibility.",
+    enDescription: "A flagship sustainable international co-production initiated by British director Katie Mitchell and playwright Miranda Rose Hall, directed in Taiwan by Lin Hsin-yi with Slow Island Theatre Group. Powered entirely by live cycling generators on stage, this ultra-low-carbon production confronts the sixth mass extinction and humanity's planetary responsibility.",
     director: "凱蒂・米契爾 Katie Mitchell（原創構想・導演） / 林欣怡（台灣導演）",
     playwright: "米蘭達‧蘿絲‧霍爾 Miranda Rose Hall（原創劇本） / 國家兩廳院（臺北）演出製作",
     cast: "游以德（演員）",
@@ -950,7 +950,7 @@ const productions = [
     ],
     photoCredit: "王傢軍",
     description: "慢島劇團滇緬移民故事首部曲。以父親留下的家傳菜「牛趴敷湯」為引子，將艱澀幽微的滇緬邊境離散史轉化為充滿滋味與人情溫度的微型史。在特定場域中還原異鄉的廚房視角，打破以男性為中心的戰爭敘事，溫柔撫慰流徙一代的情感。",
-    enDescription: "Recreating an immigrant kitchen around heirloom beef offal soup, subverting male-centric war narratives to comfort displaced women.",
+    enDescription: "This work recreates an immigrant kitchen around heirloom beef offal soup, subverting male-centric war narratives to comfort displaced women.",
     director: "姜富琴（2018年國家文化藝術基金會駐團藝術家）",
     playwright: "製作人：王珂瑤、林欣怡",
     cast: "李明哲、張昌緬、彭艷婷、曾歆雁、曾紫庭、鍾得凡",
@@ -1030,7 +1030,7 @@ const productions = [
     ],
     photoCredit: "許瑋、慢島劇團",
     description: "美國導演 John Maloney 與慢島劇團攜手合作，用「環境劇場（Site-Specific）」重新詮釋莎士比亞最膾炙人口的浪漫喜劇。巡演遍及桃園「晴耕雨讀小書院」、臺北「臺灣博物館南門園區」及台南「InOasis 工業綠洲・奔放 E 倉庫」，八位演員全方位扮裝嬉鬧、串演，打破鏡框舞台與階級界線，在綠地森林與工業空間中展開一場錯點鴛鴦譜的奇幻愛情冒險。",
-    enDescription: "Directed by American director John Maloney in collaboration with Slow Island Theatre, this site-specific reinterpretation of Shakespeare's beloved comedy toured independent bookstores, museum courtyards, and warehouse oases. Eight versatile actors played multiple roles, dismantling the proscenium arch to stage a whirlwind of mistaken identities, forest magic, and festive revelry.",
+    enDescription: "Directed by American director John Maloney in collaboration with Slow Island Theatre Group, this site-specific reinterpretation of Shakespeare's beloved comedy toured independent bookstores, museum courtyards, and warehouse oases. Eight versatile actors played multiple roles, dismantling the proscenium arch to stage a whirlwind of mistaken identities, forest magic, and festive revelry.",
     director: "John Maloney",
     playwright: "威廉・莎士比亞（William Shakespeare） / 藝術總監：王珂瑤",
     cast: "2019巡演版：李潔亭、呂寰宇、吳佩庭、胡禦之、張迪凱、黃建豪、蕭東意、羅香菱；2016野台祭：蕭慧文、李潔亭、黃建豪、徐宏愷、呂寰宇、張迪凱、羅香菱、王珂瑤",
@@ -1296,7 +1296,7 @@ const productions = [
     year: "2010 首演 / 經典巡演",
     featured: false,
     tagline: "穿梭全台卡拉OK店的傳奇喜劇，最接地氣的女人心事",
-    enTagline: "A legendary comedy touring karaoke parlors across Taiwan — the down-to-earth secrets and sisterhood of working-class women.",
+    enTagline: "A legendary comedy touring karaoke lounges across Taiwan — the down-to-earth secrets and sisterhood of working-class women.",
     image: "images/月孃.jpg",
     gallery: [
       "images/月孃/1拷貝.JPG",
@@ -1312,7 +1312,7 @@ const productions = [
     ],
     photoCredit: "慢島劇團",
     description: "描述在卡拉OK店成長的三位結拜姊妹，在霓虹閃爍、酒杯交錯與點歌機旋律中交織的愛恨情仇。打破傳統黑盒子劇場，直接走入全台卡拉OK實景空間與長照安養院巡迴演出，笑中帶淚，深刻引發市井常民大眾共鳴。2014年更受邀遠赴巴西第一屆國際喜劇演員藝術節演出，以台灣味十足的卡拉OK喜劇跨越語言隔閡征服南美洲觀眾。",
-    enDescription: "A comedy touring karaoke parlors across Taiwan and invited to Brazil, showcasing authentic grassroots sisterhood.",
+    enDescription: "A comedy touring karaoke lounges across Taiwan and invited to Brazil, showcasing authentic grassroots sisterhood.",
     director: "陳里丹（Dan Chumley）",
     playwright: "簡莉穎 / 製作人：林欣怡",
     cast: "藍貝芝、洪珮菁、李潔亭、竺定誼、王珂瑤",
@@ -1379,7 +1379,7 @@ const productions = [
         date: "2015.01",
         tag: "外媒專題特寫",
         url: "https://www.taipeitimes.com/News/feat/archives/2015/01/30/2003610400",
-        quote: "When Slow Island Theater Group's popular musical 'Moon Girls' premiered, their choice of venue took theater directly into Taiwanese karaoke parlors."
+        quote: "When Slow Island Theatre Group's popular musical 'Moon Girls' premiered, their choice of venue took theater directly into Taiwanese karaoke lounges."
       },
       {
         title: "整個城市都是我的小劇場／慢島劇團王珂瑤專訪",
@@ -1410,7 +1410,7 @@ const productions = [
   {
     id: "the-nose",
     title: "鼻子記",
-    enTitle: "The Nose",
+    enTitle: "The smell of....",
     category: "site-specific",
     categoryName: "場域與感官實驗",
     year: "2009 兩廳院新人新視野",
@@ -1432,7 +1432,7 @@ const productions = [
     ],
     photoCredit: "陳又維",
     description: "兩廳院「新人新視野」獲選作品，由王珂瑤編導。慢島劇團創立初期的標誌性突破之作，挑戰傳統劇場僅限視聽的框架，大膽將「氣味／嗅覺」引入演出，甚至在觀眾席下隱藏調香師，配合劇情即時散發相符的香氣，讓觀眾在昏暗舞台中藉由香氣、焦味、草木與潮濕氣息，觸發深層潛意識記憶。",
-    enDescription: "Selected for the National Theater & Concert Hall's 'New Aspect' series, this groundbreaking early work by Slow Island Theatre shattered conventional audiovisual limits by introducing olfactory storytelling. Concealed perfumers released real scents synchronized with the narrative—from delicate perfumes to burnt ashes, damp earth, and pine—awakening subconscious visceral memories.",
+    enDescription: "Selected for the National Theater & Concert Hall's 'New Aspect' series, this groundbreaking early work by Slow Island Theatre Group shattered conventional audiovisual limits by introducing olfactory storytelling. Concealed perfumers released real scents synchronized with the narrative—from delicate perfumes to burnt ashes, damp earth, and pine—awakening subconscious visceral memories.",
     director: "王珂瑤",
     playwright: "演員共同創作 / 製作人：黎方（台北）、黃馨玉（台南）",
     cast: "台北場：藍貝芝、胡禦之、洪珮菁、鄭宜府；台南場：胡禦之、陳彥壯（壯壯）、Cleo",
@@ -1516,7 +1516,7 @@ const productions = [
     year: "2008 藝穗節首獎 / 2010 台北藝術節",
     featured: false,
     tagline: "慢島劇團創團先鋒之作，希臘神話與現代都會愛情的雙重視角",
-    enTagline: "Slow Island's foundational breakthrough — Greek myth meets contemporary urban romance.",
+    enTagline: "Slow Island Theatre Group's foundational breakthrough — Greek myth meets contemporary urban romance.",
     image: "images/薄荷迷迭香和不知名的花.jpg",
     gallery: [
       "images/2010薄荷 迷迭香 與不知名的花 台北藝術節/DSC_2372 拷貝.JPG",
@@ -1532,7 +1532,7 @@ const productions = [
     ],
     photoCredit: "慢島劇團（2010 臺北藝術節）",
     description: "慢島劇團 2008 年創團初期的標誌性代表作，榮獲第一屆臺北藝穗節最高榮譽「大家都滿意獎」（最受觀眾喜愛獎），並受邀於 2010 臺北藝術節演出。由編劇吳世偉執導、於慧蘭擔任製作人，以希臘神話與現代都會男女的情感糾葛為軸，結合場域戲劇深入剖析愛情中的佔有、屈服與個體自主。團長王珂瑤當時在南海藝廊外鋪設許多薄荷與迷迭香，開創慢島劇團對感官與空間場域結合的探索：「在愛情中，有人如薄荷匍匐在地任人踐踏；有人如迷迭香耐旱少蟲害；還是，妳願意做一株不需情臆、不需名字、也不任人定義的花？」",
-    enDescription: "Slow Island's founding production in 2008, winning the highest honor 'Audience Favorite Award' at the 1st Taipei Fringe Festival. Blending Greek mythology with modern romance, it probes possession, submission, and autonomy in love. Director Wang Ko-yao planted mint and rosemary outside the venue, pioneering Slow Island's signature exploration of sensory theatre: 'In love, will you be mint trampled underfoot, drought-hardy rosemary, or an unnamed flower that needs no definition?'",
+    enDescription: "Slow Island Theatre Group's founding production in 2008, winning the highest honor 'Audience Favorite Award' at the 1st Taipei Fringe Festival. Blending Greek mythology with modern romance, it probes possession, submission, and autonomy in love. Director Wang Ko-yao planted mint and rosemary outside the venue, pioneering Slow Island Theatre Group's signature exploration of sensory theatre: 'In love, will you be mint trampled underfoot, drought-hardy rosemary, or an unnamed flower that needs no definition?'",
     director: "吳世偉",
     playwright: "編劇／導演：吳世偉 / 製作人：於慧蘭",
     cast: "胡禦之、林欣怡、陳彥壯（壯壯）、王珂瑤",
@@ -1562,7 +1562,7 @@ const productions = [
         date: "2010.08",
         tag: "國際英文專題",
         url: "https://www.taipeitimes.com/News/feat/archives/2010/08/27/2003481432",
-        quote: "Slow Island Theater Group explores olfactory theatre and modern relationships through the sensual and aromatic tale of herbs and untamed flowers."
+        quote: "Slow Island Theatre Group explores olfactory theatre and modern relationships through the sensual and aromatic tale of herbs and untamed flowers."
       },
       {
         title: "整個城市都是我的小劇場——慢島劇團王珂瑤專訪",
@@ -1576,7 +1576,7 @@ const productions = [
   }
 ];
 
-// 『劇場人生存手冊』專題訪談資料庫（源自慢島劇團官方 Blog）
+// 『劇場生存者手冊』專題訪談資料庫（源自慢島劇團官方 Blog）
 const handbookArticles = [
   {
     id: "ray-tseng",
@@ -1695,6 +1695,8 @@ function findProduction(idOrTitle) {
     "midsummer-nights-dream": "midsummer-nights-dream",
     "nose-record": "the-nose",
     "the-nose": "the-nose",
+    "the smell of....": "the-nose",
+    "the smell of": "the-nose",
     "herbal-garden": "mint-rosemary-unknown-flowers",
     "mint-rosemary-unknown-flowers": "mint-rosemary-unknown-flowers"
   };
@@ -1999,7 +2001,7 @@ const mediaVideos = [
     embedId: "tAOKBfeZeXk",
     url: "https://www.youtube.com/watch?v=tAOKBfeZeXk&t=5s",
     image: "images/妮妮的小祕密/2022華山版/0707_04.jpg",
-    caption: "以溫柔布偶與洗腦旋律陪伴孩子認識身體界線、守護自我身體自主權。"
+    caption: "以溫柔布偶與朗朗上口的旋律陪伴孩子認識身體界線、守護自我身體自主權。"
   },
   {
     id: "ninis-secret-clip",
@@ -3161,7 +3163,7 @@ function openReviewsModal(showId, event) {
     <div class="mb-6 pb-4 border-b border-[#e6dfd3]">
       <div class="flex items-center gap-2 text-xs font-semibold text-[#8c1d1d] uppercase tracking-wider mb-1">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path></svg>
-        <span>Slow Island Theatre Reviews & Press</span>
+        <span>Slow Island Theatre Group Reviews & Press</span>
       </div>
       <h3 class="font-serif text-2xl sm:text-3xl font-bold text-[#23150f]">
         ${show.title} · 劇評與媒體報導
