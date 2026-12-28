@@ -505,7 +505,6 @@ const productions = [
     gallery: [
       "images/寫給滅絕時代.jpg",
       "images/2021寫給滅絕時代/_DSC0882_DxO - 複製.jpg",
-      "images/2021寫給滅絕時代/_DSC1403_DxO.jpg",
       "images/2021寫給滅絕時代/_DSC1937_DxO.jpg",
       "images/2021寫給滅絕時代/_DSC2044_DxO.jpg"
     ],
@@ -1307,9 +1306,7 @@ const productions = [
       "images/月孃/DSC_6415 拷貝2.JPG",
       "images/月孃/宣傳照 拷貝2.jpeg",
       "images/2010 2012月孃/moon girl 2.JPG",
-      "images/2010 2012月孃/moon girl3宣傳照.jpeg",
-      "images/2010 2012月孃/moon girl4.jpg",
-      "images/2010 2012月孃/moongirl 5.JPG"
+      "images/2010 2012月孃/moon girl4.jpg"
     ],
     photoCredit: "慢島劇團",
     description: "描述在卡拉OK店成長的三位結拜姊妹，在霓虹閃爍、酒杯交錯與點歌機旋律中交織的愛恨情仇。打破傳統黑盒子劇場，直接走入全台卡拉OK實景空間與長照安養院巡迴演出，笑中帶淚，深刻引發市井常民大眾共鳴。2014年更受邀遠赴巴西第一屆國際喜劇演員藝術節演出，以台灣味十足的卡拉OK喜劇跨越語言隔閡征服南美洲觀眾。",
