@@ -635,8 +635,8 @@ const productions = [
       "images/2021 自由的說書人/自由的說書人 音樂 張瀚中.jpg"
     ],
     photoCredit: "林育全、米倉劇場提供",
-    description: "慢島劇團極具思辨張力的實驗之作，首演於米倉黑盒子劇場「慢島慢慢飛小小藝術季」。本劇由三位風格各異的說書人搭配音樂家張瀚中的現場手風琴即興音樂，呈現三段源自海洋與島嶼的深刻故事：張艥米（文本：蔣仁杰）訴說台灣賽鴿的飛行命運與島嶼飄浪；戴華旭（共創：開樂亭凡笑／戴開成）以日式落語結合常民詼諧語調笑看人間悲歡；王珂瑤（共創：宋云亨）深情凝視海洋移工、女性與島嶼生存的真實困頓。在虛構與紀實之間自由穿梭，直視當代人權、勞動與生命尊嚴。",
-    enDescription: "A provocative experimental piece interweaving three compelling island and maritime tales with live accordion improvisation: homing pigeon races mirroring island drift; humorous Japanese Rakugo examining everyday human foibles; and intimate examinations of migrant maritime workers and female survival. Freely traversing documentary and fiction, the piece stares unflinchingly into labor, dignity, and contemporary human rights.",
+    description: "慢島劇團極具思辨張力的實驗之作，首演於米倉黑盒子劇場「米倉藝術節」。本劇由三位風格各異的說書人搭配音樂家張瀚中的現場手風琴即興音樂，呈現三段源自海洋與島嶼的深刻故事：張艥米（文本：蔣仁杰）訴說鄭成功的故事；戴華旭（共創：開樂亭凡笑／戴開成）以日式落語結合常民詼諧語調笑看台灣賽鴿外傳；王珂瑤（編劇：宋云亨）凝視海洋工作者的真實困頓。在虛構與紀實之間自由穿梭，直視當代人權、勞動與生命尊嚴。",
+    enDescription: "A thought-provoking experimental work by Slow Island Theatre Group that premiered at the Mi Cang Arts Festival in the Mi Cang Theater black box. Featuring three distinct storytellers accompanied by musician Chang Han-Chung's live accordion improvisation, the piece weaves three compelling tales born of the sea and the island: Chang Chi-Mi (text by Chiang Jen-Chieh) recounts the story of Zheng Chenggong (Koxinga); Tai Hua-Hsu (co-created with Kairakutei Bonsho / Tai Kai-Cheng) blends Japanese rakugo with folk humour to cast a witty eye on the untold tales of Taiwan's pigeon racing; and Wang Ke-Yao (written by Sung Yun-Heng) gazes closely at the real hardships faced by maritime workers. Moving freely between fiction and documentary, the work confronts contemporary human rights, labour and human dignity.",
     director: "米倉劇場藝術節獨角說書人形式（三段關於海洋與島嶼的故事）",
     playwright: "張艥米、戴華旭、戴開成、王珂瑤 / 製作人：黃馨玉",
     cast: "張艥米、戴華旭、戴開成、王珂瑤",
@@ -647,7 +647,8 @@ const productions = [
       "【說書人與共創／文本團隊】",
       "說書人｜張艥米（文本撰寫：蔣仁杰）",
       "說書人｜戴華旭（共同創作：開樂亭凡笑／戴開成）",
-      "說書人｜王珂瑤（共同創作：宋云亨）",
+      "說書人｜王珂瑤（編劇：宋云亨）",
+      "現場手風琴音樂｜張瀚中",
       "【設計與技術團隊】",
       "燈光設計／舞台監督｜林育全",
       "文宣攝影｜林育全",
@@ -655,7 +656,7 @@ const productions = [
       "劇團宣傳｜羅靖茹"
     ],
     highlights: [
-      "首演於米倉黑盒子劇場「慢島慢慢飛小小藝術季」",
+      "首演於米倉黑盒子劇場「米倉藝術節」",
       "日式落語、獨腳戲與現場手風琴即興音樂的跨界融合",
       "以說書人的自由姿態穿梭於虛構與紀實之間"
     ],
