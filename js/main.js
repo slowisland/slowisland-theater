@@ -2209,20 +2209,36 @@ const mediaVideos = [
   }
 ];
 
-// DOM 載入後初始化
+// DOM 載入後初始化（支援全站 6 頁多頁式架構，依各頁面現有元件智慧啟動）
 function initApp() {
-  renderRepertoire(productions);
-  renderHandbook(handbookArticles);
-  initCategoryFilters();
-  initStageCarousel();
+  if (handleLegacyHashRedirect()) return;
+  ensureSharedOverlays();
+  if (document.getElementById("repertoire-grid")) {
+    renderRepertoire(productions);
+    initCategoryFilters();
+    initRepertoireSearch();
+    initRepertoireDelegation();
+  }
+  if (document.getElementById("handbook-grid")) {
+    renderHandbook(handbookArticles);
+  }
+  if (document.getElementById("stage-carousel-container")) {
+    initStageCarousel();
+  }
   initPhotoViewerListeners();
-  renderMediaVideos();
-  initMediaVideoFilters();
+  if (document.getElementById("media-video-grid")) {
+    renderMediaVideos();
+    initMediaVideoFilters();
+  }
   initModals();
   initMobileMenu();
-  initContactForm();
+  if (document.getElementById("contact-form")) {
+    initContactForm();
+    initContactPrefill();
+  }
   initStageBackdrop();
-  initRepertoireDelegation();
+  initScrollTopButton();
+  checkUrlShowParam();
 }
 
 if (document.readyState === "loading") {
@@ -2344,6 +2360,24 @@ function renderRepertoire(items) {
 
   container.innerHTML = "";
   initRepertoireDelegation();
+
+  const countLabel = document.getElementById("repertoire-count-label");
+  if (countLabel) {
+    countLabel.textContent = `顯示 ${items.length} / ${productions.length} 檔原創劇作`;
+  }
+
+  if (!items || items.length === 0) {
+    container.innerHTML = `
+      <div class="col-span-full py-16 px-6 text-center bg-white rounded-3xl border border-[#e6dfd3] shadow-sm space-y-4">
+        <p class="font-serif text-xl font-bold text-[#23150f]">找不到符合條件的劇作</p>
+        <p class="text-xs sm:text-sm text-stone-500">請嘗試更換搜尋關鍵字，或點選下方按鈕重設檢視全部 17 檔原創作品。</p>
+        <button type="button" onclick="resetRepertoireFilters()" class="px-5 py-2.5 rounded-xl bg-[#8c1d1d] hover:bg-[#5e1212] text-white text-xs font-semibold transition-colors cursor-pointer">
+          顯示全部 17 檔劇作
+        </button>
+      </div>
+    `;
+    return;
+  }
 
   items.forEach(show => {
     const safeId = show.id.replace(/\s+/g, "-");
@@ -2556,7 +2590,12 @@ function renderRepertoire(items) {
     card.innerHTML = `
       ${cardHeaderHtml}
       <div class="p-5 sm:p-6 flex flex-col flex-grow">
-        <h3 class="font-serif text-2xl font-bold text-[#22211e] mb-1 cursor-pointer hover:text-[#b85038] transition-colors" data-action="show" data-show-id="${show.id}" onclick="openShowModal('${show.id}', event)" title="點擊查看《${show.title}》完整介紹與演職人員">${show.title}</h3>
+        <div class="flex items-start justify-between gap-2 mb-1">
+          <h3 class="font-serif text-2xl font-bold text-[#22211e] cursor-pointer hover:text-[#b85038] transition-colors" data-action="show" data-show-id="${show.id}" onclick="openShowModal('${show.id}', event)" title="點擊查看《${show.title}》完整介紹與演職人員">${show.title}</h3>
+          <button type="button" onclick="copyShowShareLink('${show.id}', this, event)" class="shrink-0 mt-1 px-2.5 py-1 rounded-lg bg-[#faf6ee] hover:bg-[#8c1d1d] text-[#8c1d1d] hover:text-white border border-[#dfcfb2] text-[10.5px] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1" title="複製《${show.title}》專屬網址分享給策展人或朋友">
+            <span>🔗 分享連結</span>
+          </button>
+        </div>
         <p class="text-xs text-[#b85038] font-medium tracking-wide uppercase mb-3">${show.enTitle}</p>
         
         <!-- 核心精神標語 (雙語呈現) -->
@@ -2659,26 +2698,93 @@ function renderHandbook(articles) {
   });
 }
 
+// 劇目分類與關鍵字搜尋狀態管理
+let currentRepertoireCategory = "all";
+let currentRepertoireQuery = "";
+
+function filterAndRenderRepertoire() {
+  const q = currentRepertoireQuery.trim().toLowerCase();
+  const filtered = productions.filter(p => {
+    const matchCat = currentRepertoireCategory === "all" || p.category === currentRepertoireCategory;
+    if (!matchCat) return false;
+    if (!q) return true;
+    const haystack = [
+      p.title,
+      p.enTitle,
+      p.year,
+      p.categoryName,
+      p.director,
+      p.playwright,
+      p.cast,
+      p.tagline,
+      p.description
+    ].filter(Boolean).join(" ").toLowerCase();
+    return haystack.includes(q);
+  });
+  renderRepertoire(filtered);
+}
+
+function resetRepertoireFilters() {
+  currentRepertoireCategory = "all";
+  currentRepertoireQuery = "";
+  const input = document.getElementById("repertoire-search-input");
+  if (input) input.value = "";
+  const buttons = document.querySelectorAll(".filter-btn");
+  buttons.forEach(b => {
+    const cat = b.getAttribute("data-category");
+    if (cat === "all") {
+      b.classList.add("active", "bg-[#8c1d1d]", "text-white");
+      b.classList.remove("bg-white", "text-ink-muted", "text-[#69655d]");
+    } else {
+      b.classList.remove("active", "bg-[#8c1d1d]", "bg-[#38493d]", "text-white");
+      b.classList.add("bg-white", "text-ink-muted");
+    }
+  });
+  filterAndRenderRepertoire();
+}
+window.resetRepertoireFilters = resetRepertoireFilters;
+
 // 劇目分類篩選
 function initCategoryFilters() {
   const buttons = document.querySelectorAll(".filter-btn");
   buttons.forEach(btn => {
     btn.addEventListener("click", () => {
-      buttons.forEach(b => b.classList.remove("active", "bg-[#38493d]", "text-white"));
-      buttons.forEach(b => b.classList.add("bg-white", "text-[#69655d]"));
+      buttons.forEach(b => {
+        b.classList.remove("active", "bg-[#8c1d1d]", "bg-[#38493d]", "text-white");
+        b.classList.add("bg-white", "text-ink-muted");
+      });
       
-      btn.classList.add("active", "bg-[#38493d]", "text-white");
-      btn.classList.remove("bg-white", "text-[#69655d]");
+      btn.classList.add("active", "bg-[#8c1d1d]", "text-white");
+      btn.classList.remove("bg-white", "text-ink-muted", "text-[#69655d]");
 
-      const cat = (btn.getAttribute && btn.getAttribute("data-category")) || (btn.dataset && btn.dataset.category) || "all";
-      if (cat === "all") {
-        renderRepertoire(productions);
-      } else {
-        const filtered = productions.filter(p => p.category === cat);
-        renderRepertoire(filtered);
-      }
+      currentRepertoireCategory = (btn.getAttribute && btn.getAttribute("data-category")) || (btn.dataset && btn.dataset.category) || "all";
+      filterAndRenderRepertoire();
     });
   });
+}
+
+function initRepertoireSearch() {
+  const input = document.getElementById("repertoire-search-input");
+  const clearBtn = document.getElementById("repertoire-search-clear");
+  if (!input) return;
+
+  input.addEventListener("input", () => {
+    currentRepertoireQuery = input.value || "";
+    if (clearBtn) {
+      clearBtn.classList.toggle("hidden", !currentRepertoireQuery.trim());
+    }
+    filterAndRenderRepertoire();
+  });
+
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      input.value = "";
+      currentRepertoireQuery = "";
+      clearBtn.classList.add("hidden");
+      filterAndRenderRepertoire();
+      input.focus();
+    });
+  }
 }
 
 let lastModalOpenTime = 0;
@@ -3042,13 +3148,25 @@ function openShowModal(showId, event) {
           </a>
           ${extraVideosHtml}
           ${bookBtn}
+          <button type="button" onclick="copyShowShareLink('${show.id}', this, event)" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#faf6ee] hover:bg-[#8c1d1d] text-[#8c1d1d] hover:text-white border border-[#dfcfb2] font-semibold transition-colors text-xs shadow-sm cursor-pointer" title="複製本劇專屬分享網址">
+            <span>🔗 複製本劇專屬網址</span>
+          </button>
         </div>
-        <a href="#contact" onclick="closeAllModals()" class="text-sm font-medium text-[#8c1d1d] hover:text-[#d96523] underline underline-offset-4">
+        <a href="contact.html?show=${encodeURIComponent(show.title)}#contact-form-section" onclick="closeAllModals()" class="text-sm font-medium text-[#8c1d1d] hover:text-[#d96523] underline underline-offset-4">
           洽詢本劇巡演邀約 →
         </a>
       </div>
     </div>
   `;
+
+  // 若在歷年劇作頁開啟，同步寫入 ?show= 網址參數，方便直接複製網址列分享
+  try {
+    if (/repertoire\.html$/i.test(window.location.pathname) && window.history && typeof window.history.replaceState === "function") {
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set("show", show.id);
+      window.history.replaceState(null, "", nextUrl.pathname + nextUrl.search);
+    }
+  } catch (e) {}
 
   // 重置內部滾動區域位置至最頂部
   modalBody.scrollTop = 0;
@@ -3311,6 +3429,11 @@ function closeAllModals() {
     if (document.body.style.removeProperty) document.body.style.removeProperty("overflow");
     document.documentElement.style.overflow = "";
     if (document.documentElement.style.removeProperty) document.documentElement.style.removeProperty("overflow");
+    if (/repertoire\.html$/i.test(window.location.pathname) && window.location.search.includes("show=") && window.history && typeof window.history.replaceState === "function") {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete("show");
+      window.history.replaceState(null, "", cleanUrl.pathname + cleanUrl.search);
+    }
   } catch (e) {}
 }
 window.closeAllModals = closeAllModals;
@@ -4288,5 +4411,327 @@ function initStageBackdrop() {
   } catch (e) {}
 }
 window.initStageBackdrop = initStageBackdrop;
+
+// ==========================================================================
+// 多頁式官網架構核心增強：舊網址自動轉導、共用彈窗注入、單劇分享網址、表單預填與回到頂部
+// ==========================================================================
+function handleLegacyHashRedirect() {
+  try {
+    const path = window.location.pathname || "/";
+    const isHome = path === "/" || /\/index\.html$/i.test(path) || /\/slowisland-theater\/?$/i.test(path);
+    if (!isHome) return false;
+    const hash = (window.location.hash || "").toLowerCase();
+    const map = {
+      "#about": "about.html",
+      "#repertoire": "repertoire.html",
+      "#stage-gallery": "media.html#stage-gallery",
+      "#media": "media.html#media",
+      "#handbook": "handbook.html",
+      "#schedule": "contact.html#schedule",
+      "#contact": "contact.html#contact-form-section"
+    };
+    if (map[hash]) {
+      window.location.replace(map[hash]);
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+function getShowShareUrl(showId) {
+  try {
+    const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" || window.location.protocol === "file:";
+    if (isLocal) {
+      const base = window.location.href.replace(/[^/]*(\?.*)?(#.*)?$/, "");
+      return `${base}repertoire.html?show=${encodeURIComponent(showId)}`;
+    }
+    return `https://slowislandtheatre.com/repertoire.html?show=${encodeURIComponent(showId)}`;
+  } catch (e) {
+    return `https://slowislandtheatre.com/repertoire.html?show=${encodeURIComponent(showId)}`;
+  }
+}
+
+function copyShowShareLink(showId, btnEl, event) {
+  if (event) {
+    try {
+      event.preventDefault();
+      event.stopPropagation();
+    } catch (e) {}
+  }
+  const shareUrl = getShowShareUrl(showId);
+  const showFeedback = () => {
+    if (!btnEl) return;
+    const origHtml = btnEl.getAttribute("data-orig-html") || btnEl.innerHTML;
+    btnEl.setAttribute("data-orig-html", origHtml);
+    btnEl.innerHTML = "<span>✓ 已複製網址</span>";
+    btnEl.classList.add("bg-emerald-700", "text-white", "border-emerald-700");
+    btnEl.classList.remove("bg-[#faf6ee]", "text-[#8c1d1d]");
+    setTimeout(() => {
+      btnEl.innerHTML = origHtml;
+      btnEl.classList.remove("bg-emerald-700", "text-white", "border-emerald-700");
+      btnEl.classList.add("bg-[#faf6ee]", "text-[#8c1d1d]");
+    }, 2200);
+  };
+
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    navigator.clipboard.writeText(shareUrl).then(showFeedback).catch(() => {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = shareUrl;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showFeedback();
+      } catch (e) {}
+    });
+  } else {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = shareUrl;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showFeedback();
+    } catch (e) {}
+  }
+}
+window.copyShowShareLink = copyShowShareLink;
+
+function checkUrlShowParam() {
+  try {
+    // 僅在「歷年劇作頁」才依 ?show= 參數自動開啟單劇介紹彈窗，避免干擾聯絡表單頁的 ?show= 預填功能
+    if (!document.getElementById("repertoire-grid")) return;
+    const params = new URLSearchParams(window.location.search);
+    const showParam = params.get("show");
+    if (showParam && findProduction(showParam)) {
+      setTimeout(() => {
+        openShowModal(showParam);
+      }, 120);
+    }
+  } catch (e) {}
+}
+
+function initContactPrefill() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const showName = params.get("show");
+    if (!showName) return;
+    const subjectEl = document.getElementById("form-subject");
+    const msgEl = document.getElementById("form-message");
+    if (subjectEl) {
+      if (showName.includes("南薑")) {
+        subjectEl.value = "《南薑．香茅．罌粟花》巡演邀約";
+      } else if (showName.includes("妮妮")) {
+        subjectEl.value = "《妮妮的小祕密》校園偶戲巡演申請";
+      } else {
+        subjectEl.value = "劇團歷年作品重演授權";
+      }
+    }
+    if (msgEl && !msgEl.value) {
+      msgEl.value = `您好，我們想洽詢《${showName.replace(/[《》]/g, "")}》的巡演邀約或合作事宜：`;
+    }
+  } catch (e) {}
+}
+
+function initScrollTopButton() {
+  let btn = document.getElementById("scroll-top-btn");
+  if (!btn) {
+    btn = document.createElement("button");
+    btn.id = "scroll-top-btn";
+    btn.type = "button";
+    btn.setAttribute("aria-label", "回到頁面頂部");
+    btn.title = "回到頁面頂部";
+    btn.className = "fixed bottom-5 left-5 z-40 hidden items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-[#23150f]/90 text-amber-300 hover:text-white hover:bg-[#8c1d1d] border border-amber-500/40 shadow-xl backdrop-blur-md transition-all text-xs font-medium cursor-pointer";
+    btn.innerHTML = '<span>↑</span><span class="hidden sm:inline">回到頂部</span>';
+    btn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.body.appendChild(btn);
+  }
+  const onScroll = () => {
+    const y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    if (y > 450) {
+      btn.classList.remove("hidden");
+      btn.classList.add("flex");
+    } else {
+      btn.classList.add("hidden");
+      btn.classList.remove("flex");
+    }
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+}
+
+function ensureSharedOverlays() {
+  if (!document.getElementById("site-stage-backdrop")) {
+    const backdrop = document.createElement("div");
+    backdrop.id = "site-stage-backdrop";
+    backdrop.className = "fixed inset-0 pointer-events-none -z-10 overflow-hidden";
+    backdrop.setAttribute("aria-hidden", "true");
+    backdrop.innerHTML = `
+      <div id="backdrop-img-layer" class="absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-700 ease-out transform scale-105"
+           style="background-image: url('images/唐健哲攝影02023拷貝.jpg'); filter: brightness(0.88) contrast(1.08) saturate(1.15);"></div>
+      <div id="backdrop-wash-layer" class="absolute inset-0 transition-opacity duration-500"
+           style="background: linear-gradient(180deg, rgba(20, 10, 6, 0.65) 0%, rgba(20, 10, 6, 0.35) 15%, rgba(245, 238, 226, 0.35) 45%, rgba(245, 238, 226, 0.40) 80%, rgba(25, 14, 9, 0.65) 100%);"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_30%,_rgba(35,21,15,0.35)_100%)]"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_100%_60%_at_50%_0%,_rgba(212,175,55,0.22)_0%,_transparent_70%)]"></div>
+    `;
+    document.body.insertBefore(backdrop, document.body.firstChild);
+  }
+
+  if (!document.getElementById("backdrop-control-panel")) {
+    const panel = document.createElement("div");
+    panel.id = "backdrop-control-panel";
+    panel.className = "fixed bottom-5 right-5 z-40";
+    panel.innerHTML = `
+      <div id="backdrop-menu" class="hidden mb-3 p-4 bg-[#23150f]/95 text-stone-200 rounded-2xl shadow-2xl border border-amber-500/40 backdrop-blur-md w-72 transition-all">
+        <div class="flex items-center justify-between pb-2 border-b border-stone-700/60 mb-2.5">
+          <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5"><span>🎭</span> 鐵玫瑰演出劇照背景</span>
+          <button type="button" onclick="toggleBackdropMenu()" class="text-stone-400 hover:text-white text-xs p-1 cursor-pointer">✕</button>
+        </div>
+        <p class="text-[11px] text-stone-300 mb-2.5 leading-relaxed">點選切換《南薑．香茅．罌粟花》鐵玫瑰大師劇照：</p>
+        <div class="grid grid-cols-2 gap-2 mb-3.5">
+          <button type="button" onclick="changeStageBackdrop(0)" class="backdrop-thumb-btn active-backdrop group relative rounded-lg overflow-hidden border-2 border-amber-500 text-left cursor-pointer">
+            <img src="images/唐健哲攝影02023拷貝.jpg" alt="天使村" class="h-14 w-full object-cover group-hover:scale-105 transition-transform">
+            <span class="absolute inset-x-0 bottom-0 bg-black/80 text-[10px] text-amber-200 px-1 py-0.5 truncate block">天使村</span>
+          </button>
+          <button type="button" onclick="changeStageBackdrop(1)" class="backdrop-thumb-btn group relative rounded-lg overflow-hidden border-2 border-transparent hover:border-amber-500/60 text-left cursor-pointer">
+            <img src="images/唐健哲攝影9506拷貝.jpg" alt="大舞台全景" class="h-14 w-full object-cover group-hover:scale-105 transition-transform">
+            <span class="absolute inset-x-0 bottom-0 bg-black/80 text-[10px] text-amber-200 px-1 py-0.5 truncate block">大舞台全景光影</span>
+          </button>
+          <button type="button" onclick="changeStageBackdrop(2)" class="backdrop-thumb-btn group relative rounded-lg overflow-hidden border-2 border-transparent hover:border-amber-500/60 text-left cursor-pointer">
+            <img src="images/唐健哲攝影02979拷貝.jpg" alt="楊定國之夢" class="h-14 w-full object-cover group-hover:scale-105 transition-transform">
+            <span class="absolute inset-x-0 bottom-0 bg-black/80 text-[10px] text-amber-200 px-1 py-0.5 truncate block">楊定國之夢</span>
+          </button>
+          <button type="button" onclick="changeStageBackdrop(3)" class="backdrop-thumb-btn group relative rounded-lg overflow-hidden border-2 border-transparent hover:border-amber-500/60 text-left cursor-pointer">
+            <img src="images/唐健哲攝影03271拷貝.jpg" alt="移居的人們" class="h-14 w-full object-cover group-hover:scale-105 transition-transform">
+            <span class="absolute inset-x-0 bottom-0 bg-black/80 text-[10px] text-amber-200 px-1 py-0.5 truncate block">移居的人們</span>
+          </button>
+        </div>
+        <div class="space-y-1.5 pt-2 border-t border-stone-700/60">
+          <div class="flex justify-between items-center text-[10px] text-stone-300">
+            <span>劇照背景能見度</span>
+            <span id="backdrop-opacity-label" class="font-mono text-amber-400 font-bold">35%</span>
+          </div>
+          <input id="backdrop-opacity-slider" type="range" min="10" max="70" value="35" oninput="updateBackdropOpacity(this.value)" class="w-full h-1.5 bg-stone-700 rounded-lg appearance-none cursor-pointer accent-amber-500">
+          <div class="flex justify-between text-[9px] text-stone-400">
+            <span>更沉靜舒適</span>
+            <span>更濃烈劇院感</span>
+          </div>
+        </div>
+      </div>
+      <button type="button" onclick="toggleBackdropMenu()" class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#23150f]/90 text-amber-300 hover:text-white hover:bg-[#8c1d1d] border border-amber-500/50 shadow-2xl backdrop-blur-md transition-all text-xs font-medium hover:scale-105 cursor-pointer">
+        <span class="text-sm">🎭</span>
+        <span>換劇照背景</span>
+      </button>
+    `;
+    document.body.appendChild(panel);
+  }
+
+  if (!document.getElementById("show-modal")) {
+    const modalsWrap = document.createElement("div");
+    modalsWrap.id = "shared-modals-root";
+    modalsWrap.innerHTML = `
+      <div id="show-modal" class="modal-backdrop fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-6" style="display: none;">
+        <div class="modal-dialog relative bg-white w-full max-w-2xl max-h-[90vh] rounded-3xl shadow-2xl border border-[#e6dfd3] flex flex-col overflow-hidden text-[#23150f]">
+          <div class="px-6 py-4 border-b border-[#e6dfd3] bg-[#faf6ef] flex items-center justify-between shrink-0 z-20">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#8c1d1d]"></span>
+              <span class="text-xs font-bold text-[#8c1d1d] uppercase tracking-wider">劇目詳細介紹 · Slow Island Theatre Group</span>
+            </div>
+            <button type="button" onclick="closeAllModals()" class="w-8 h-8 rounded-full bg-[#ebdcca] hover:bg-[#8c1d1d] hover:text-white text-[#23150f] flex items-center justify-center transition-colors cursor-pointer text-sm font-bold shadow-sm" title="關閉視窗 (Esc)">✕</button>
+          </div>
+          <div id="show-modal-body" class="modal-scroll-body flex-1 overflow-y-auto p-6 sm:p-8 overscroll-contain" style="-webkit-overflow-scrolling: touch;"></div>
+          <div class="px-6 py-3 border-t border-[#e6dfd3] bg-[#faf6ef] flex items-center justify-between shrink-0 text-xs z-20">
+            <a href="contact.html#contact-form-section" onclick="closeAllModals()" class="text-[#8c1d1d] hover:text-[#d96523] font-semibold underline underline-offset-4">洽詢本劇巡演或合作邀約 →</a>
+            <button type="button" onclick="closeAllModals()" class="px-4 py-1.5 rounded-lg bg-[#23150f] hover:bg-[#8c1d1d] text-white font-semibold transition-colors cursor-pointer">關閉視窗</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="video-modal" class="modal-backdrop fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-6" style="display: none;">
+        <div class="modal-dialog relative bg-[#1c1613] w-full max-w-3xl rounded-3xl p-6 shadow-2xl border border-white/10 text-white flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-red-500 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+              <h3 id="video-modal-title" class="font-serif text-lg font-bold">演出影音預告</h3>
+            </div>
+            <button type="button" onclick="closeAllModals()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-red-600 flex items-center justify-center transition-colors text-white text-sm cursor-pointer">✕</button>
+          </div>
+          <div id="video-container" class="video-responsive mb-4 bg-black"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-stone-300 pt-3 border-t border-white/10">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-red-500 fill-current shrink-0" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+              <span class="font-medium text-stone-300">慢島劇團 YouTube 官方影音存檔</span>
+            </div>
+            <a id="video-direct-link" href="https://www.youtube.com/@SlowislandArtTheatre" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold inline-flex items-center gap-1.5 transition-colors shadow-md text-xs"><span>在 YouTube 另開視窗觀看完整影片 ↗</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div id="reviews-modal" class="modal-backdrop fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-6" style="display: none;">
+        <div class="modal-dialog relative bg-[#fdfbf7] w-full max-w-2xl max-h-[90vh] rounded-3xl shadow-2xl border border-[#e6dfd3] flex flex-col overflow-hidden text-[#23150f]">
+          <div class="px-6 py-4 border-b border-[#e6dfd3] bg-[#faf6ef] flex items-center justify-between shrink-0 z-20">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#8c1d1d]"></span>
+              <span class="text-xs font-bold text-[#8c1d1d] uppercase tracking-wider">專文劇評與媒體露出 · Press & Reviews</span>
+            </div>
+            <button type="button" onclick="closeAllModals()" class="w-8 h-8 rounded-full bg-[#ebdcca] hover:bg-[#8c1d1d] hover:text-white text-[#23150f] flex items-center justify-center transition-colors cursor-pointer text-sm font-bold shadow-sm" title="關閉視窗 (Esc)">✕</button>
+          </div>
+          <div id="reviews-modal-body" class="modal-scroll-body flex-1 overflow-y-auto p-6 sm:p-8 overscroll-contain" style="-webkit-overflow-scrolling: touch;"></div>
+          <div class="px-6 py-3 border-t border-[#e6dfd3] bg-[#faf6ef] flex items-center justify-between shrink-0 text-xs z-20">
+            <span class="text-stone-500 font-medium">慢島劇團 Slow Island Theatre Group</span>
+            <button type="button" onclick="closeAllModals()" class="px-4 py-1.5 rounded-lg bg-[#23150f] hover:bg-[#8c1d1d] text-white font-semibold transition-colors cursor-pointer">關閉視窗</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="photo-viewer-modal" class="fixed inset-0 z-[2000000] hidden items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-sm select-none" role="dialog" aria-modal="true" onclick="closePhotoViewer()">
+        <div class="relative w-full max-w-3xl bg-[#1a1715] rounded-2xl shadow-2xl border border-white/20 overflow-hidden flex flex-col" onclick="event.stopPropagation()">
+          <div class="flex items-center justify-between px-4 sm:px-6 py-3 bg-black/50 border-b border-white/10 text-white">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="bg-[#8c1d1d] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 shadow">劇照精選</span>
+              <h3 id="pv-title" class="font-serif font-bold text-sm sm:text-base text-amber-200 truncate">劇目名稱</h3>
+              <span id="pv-credit" class="text-[11px] text-stone-400 hidden md:inline truncate"></span>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <a id="pv-raw-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-amber-200 hover:text-white bg-white/10 hover:bg-[#8c1d1d] px-2.5 py-1 rounded-full border border-white/20 transition-all shadow cursor-pointer" title="在新分頁開啟高畫質原圖連結"><span>開啟原圖連結 ↗</span></a>
+              <span id="pv-counter" class="text-xs font-mono text-stone-300 bg-white/10 px-2.5 py-1 rounded-full border border-white/10">1 / 10</span>
+              <button type="button" onclick="closePhotoViewer()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-[#8c1d1d] text-white flex items-center justify-center transition-colors cursor-pointer text-sm font-bold shadow" title="關閉視窗 (Esc)">✕</button>
+            </div>
+          </div>
+          <div class="relative bg-black flex items-center justify-center min-h-[280px] sm:min-h-[380px] max-h-[58vh] overflow-hidden p-2 sm:p-4">
+            <button type="button" onclick="prevPhoto(); event.stopPropagation();" class="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/60 hover:bg-[#8c1d1d] text-white border border-white/20 flex items-center justify-center transition-all cursor-pointer shadow-lg text-lg font-bold" title="上一張 (←)">❮</button>
+            <img id="pv-img" src="" alt="舞台劇照" class="max-w-full max-h-[54vh] w-auto h-auto object-contain rounded-xl shadow-2xl transition-opacity duration-150" style="display: block; opacity: 1;">
+            <div id="pv-fallback-box" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-black/90 p-4 text-center">
+              <p class="text-sm text-stone-300 mb-3">若劇照無法直接預覽，請點擊下方直接連結檢視：</p>
+              <a id="pv-fallback-direct-link" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-[#8c1d1d] hover:bg-[#b83232] text-white text-xs font-bold shadow transition-all">在新分頁開啟劇照原圖連結 ↗</a>
+            </div>
+            <button type="button" onclick="nextPhoto(); event.stopPropagation();" class="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/60 hover:bg-[#8c1d1d] text-white border border-white/20 flex items-center justify-center transition-all cursor-pointer shadow-lg text-lg font-bold" title="下一張 (→)">❯</button>
+          </div>
+          <div class="px-4 py-2 bg-black/40 border-t border-white/10 flex items-center justify-between text-xs text-stone-300">
+            <div class="flex items-center gap-2">
+              <span id="pv-photo-name" class="text-stone-300 font-medium truncate max-w-[180px] sm:max-w-xs"></span>
+            </div>
+            <div class="flex items-center gap-3">
+              <a id="pv-raw-link-mobile" href="#" target="_blank" rel="noopener noreferrer" class="sm:hidden text-amber-300 hover:underline flex items-center gap-1 text-[11px] font-semibold"><span>開啟原圖連結 ↗</span></a>
+              <button type="button" onclick="openShowModalFromViewer()" class="text-[#f4e0c8] hover:text-white hover:underline text-[11px] font-semibold cursor-pointer"><span>劇目完整介紹 →</span></button>
+            </div>
+          </div>
+          <div class="px-3 sm:px-4 py-2.5 bg-black/60 border-t border-white/10 overflow-x-auto">
+            <div id="pv-thumbs-strip" class="flex items-center justify-start sm:justify-center gap-2 min-w-max mx-auto py-1"></div>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modalsWrap);
+  }
+}
 
 
