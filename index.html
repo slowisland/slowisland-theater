@@ -88,9 +88,9 @@
   </script>
 
   <!-- 自定義與增強樣式 -->
-  <link rel="stylesheet" href="css/style.css?v=20261216_v51">
+  <link rel="stylesheet" href="css/style.css?v=20261228_v52">
 </head>
-<body class="bg-linen text-ink antialiased">
+<body class="text-ink antialiased">
 
   <!-- ==================== 全站劇場沉浸底圖 (Theatrical Stage Backdrop) ==================== -->
   <div id="site-stage-backdrop" class="fixed inset-0 pointer-events-none -z-10 overflow-hidden" aria-hidden="true">
@@ -110,7 +110,7 @@
   </div>
 
   <!-- ==================== 頂部導覽列 Header & Navbar ==================== -->
-  <header class="sticky top-0 z-40 bg-[#28160E] border-b border-[#3E2316] text-stone-200 transition-all duration-300 shadow-lg">
+  <header id="site-header" class="fixed top-0 left-0 right-0 z-50 bg-[#28160E] border-b border-[#3E2316] text-stone-200 shadow-lg">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
       
       <!-- 品牌 Logo (置入官方慢島劇團圖檔) -->
@@ -184,53 +184,59 @@
       </div>
 
       <!-- 手機版漢堡按鈕 -->
-      <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-stone-200 hover:bg-[#3E2316] focus:outline-none" aria-label="切換選單">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <button type="button" id="mobile-menu-btn" class="md:hidden p-2.5 rounded-lg text-stone-200 hover:bg-[#3E2316] active:bg-[#3E2316] focus:outline-none cursor-pointer" aria-label="切換選單" aria-expanded="false" aria-controls="mobile-menu">
+        <svg id="mobile-menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+        <svg id="mobile-menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
         </svg>
       </button>
     </div>
 
-    <!-- 手機版折疊選單 -->
-    <div id="mobile-menu" class="hidden md:hidden border-t border-[#3E2316] bg-[#28160E] px-4 py-6 space-y-4">
-      <a href="#featured" class="mobile-nav-link block font-medium text-amber-400">
+    <!-- 手機版浮層折疊選單（獨立浮於導覽列下方，不推移頁面高度、徹底杜絕跳動） -->
+    <div id="mobile-menu" class="hidden md:hidden absolute top-full left-0 right-0 z-50 border-t border-[#3E2316] bg-[#28160E] shadow-2xl px-4 py-4 space-y-1 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain">
+      <a href="#featured" class="mobile-nav-link block py-2.5 px-3 rounded-xl font-medium text-amber-400 active:bg-white/10">
         當季主推 <span class="text-xs text-amber-200/70 font-sans italic font-normal">/ Featured Production</span>
       </a>
-      <a href="#about" class="mobile-nav-link block font-medium text-stone-300 hover:text-white">
+      <a href="#about" class="mobile-nav-link block py-2.5 px-3 rounded-xl font-medium text-stone-300 hover:text-white active:bg-white/10">
         關於慢島 <span class="text-xs text-stone-400 font-sans italic font-normal">/ About Us</span>
       </a>
-      <a href="#repertoire" class="mobile-nav-link block font-medium text-stone-300 hover:text-white">
+      <a href="#repertoire" class="mobile-nav-link block py-2.5 px-3 rounded-xl font-medium text-stone-300 hover:text-white active:bg-white/10">
         精選劇作 <span class="text-xs text-stone-400 font-sans italic font-normal">/ Repertoire</span>
       </a>
-      <a href="#stage-gallery" class="mobile-nav-link block font-medium text-stone-300 hover:text-white">
+      <a href="#stage-gallery" class="mobile-nav-link block py-2.5 px-3 rounded-xl font-medium text-stone-300 hover:text-white active:bg-white/10">
         舞台光影 <span class="text-xs text-stone-400 font-sans italic font-normal">/ Stage Gallery</span>
       </a>
-      <a href="#handbook" class="mobile-nav-link block font-medium text-stone-300 hover:text-white">
+      <a href="#handbook" class="mobile-nav-link block py-2.5 px-3 rounded-xl font-medium text-stone-300 hover:text-white active:bg-white/10">
         劇場生存者手冊 <span class="text-xs text-stone-400 font-sans italic font-normal">/ Survival Handbook</span>
       </a>
-      <a href="#media" class="mobile-nav-link block font-medium text-stone-300 hover:text-white">
+      <a href="#media" class="mobile-nav-link block py-2.5 px-3 rounded-xl font-medium text-stone-300 hover:text-white active:bg-white/10">
         影音頻道 <span class="text-xs text-stone-400 font-sans italic font-normal">/ Media Archive</span>
       </a>
-      <a href="#schedule" class="mobile-nav-link block font-medium text-stone-300 hover:text-white">
+      <a href="#schedule" class="mobile-nav-link block py-2.5 px-3 rounded-xl font-medium text-stone-300 hover:text-white active:bg-white/10">
         演出日程 <span class="text-xs text-stone-400 font-sans italic font-normal">/ Tour Schedule</span>
       </a>
-      <a href="#contact" class="mobile-nav-link block font-medium text-stone-300 hover:text-white">
+      <a href="#contact" class="mobile-nav-link block py-2.5 px-3 rounded-xl font-medium text-stone-300 hover:text-white active:bg-white/10">
         聯絡邀演 <span class="text-xs text-stone-400 font-sans italic font-normal">/ Contact & Booking</span>
       </a>
-      <div class="pt-2">
-        <a href="#contact" class="mobile-nav-link block text-center bg-[#8c1d1d] hover:bg-[#5e1212] text-white py-2 px-4 rounded-xl font-medium text-xs">
+      <div class="pt-2 px-1">
+        <a href="#contact" class="mobile-nav-link block text-center bg-[#8c1d1d] hover:bg-[#5e1212] text-white py-2.5 px-4 rounded-xl font-medium text-xs">
           邀演合作洽商 <span class="text-[10px] font-light text-amber-200/80 font-sans italic">/ Booking / Contact</span>
         </a>
       </div>
       
-      <div class="pt-4 border-t border-[#3E2316] flex items-center justify-around">
-        <a href="https://www.youtube.com/@SlowislandArtTheatre" target="_blank" class="text-sm font-medium text-red-500 flex items-center gap-1">YouTube</a>
-        <a href="https://www.facebook.com/SlowIsland" target="_blank" class="text-sm font-medium text-blue-400 flex items-center gap-1">Facebook</a>
-        <a href="https://www.instagram.com/slowislandart/" target="_blank" class="text-sm font-medium text-pink-400 flex items-center gap-1">Instagram</a>
-        <a href="https://slowislandart.blogspot.com/" target="_blank" class="text-sm font-medium text-amber-400 flex items-center gap-1">Blog</a>
+      <div class="pt-3 mt-2 border-t border-[#3E2316] flex items-center justify-around">
+        <a href="https://www.youtube.com/@SlowislandArtTheatre" target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-red-500 flex items-center gap-1 py-1.5 px-2">YouTube</a>
+        <a href="https://www.facebook.com/SlowIsland" target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-blue-400 flex items-center gap-1 py-1.5 px-2">Facebook</a>
+        <a href="https://www.instagram.com/slowislandart/" target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-pink-400 flex items-center gap-1 py-1.5 px-2">Instagram</a>
+        <a href="https://slowislandart.blogspot.com/" target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-amber-400 flex items-center gap-1 py-1.5 px-2">Blog</a>
       </div>
     </div>
   </header>
+  <!-- 固定導覽列底部佔位墊片與手機選單遮罩 -->
+  <div class="h-20" aria-hidden="true"></div>
+  <div id="mobile-menu-backdrop" class="hidden md:hidden fixed inset-0 top-20 z-40 bg-black/55" aria-hidden="true"></div>
   <div class="totem-band-sm"></div>
 
 
@@ -379,7 +385,7 @@
 
 
   <!-- ==================== 當季主推焦點 Featured Production ==================== -->
-  <section id="featured" class="py-20 bg-linen-warm border-y border-[#e6dfd3] relative">
+  <section id="featured" class="py-20 bg-linen-warm border-y border-[#e6dfd3] relative scroll-mt-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       
       <div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
@@ -943,7 +949,7 @@
 
 
   <!-- ==================== 關於慢島劇團 About Section ==================== -->
-  <section id="about" class="py-24 bg-linen">
+  <section id="about" class="py-24 bg-linen scroll-mt-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -1069,7 +1075,7 @@
 
 
   <!-- ==================== 經典劇目庫 Repertoire Section ==================== -->
-  <section id="repertoire" class="py-24 bg-linen-warm border-t border-[#e6dfd3]">
+  <section id="repertoire" class="py-24 bg-linen-warm border-t border-[#e6dfd3] scroll-mt-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       
       <!-- 區塊標題 -->
@@ -1116,7 +1122,7 @@
 
 
   <!-- ==================== 舞台光影·劇照精選 Stage Photography Gallery ==================== -->
-  <section id="stage-gallery" class="py-24 bg-linen-warm border-t border-[#e6dfd3] relative overflow-hidden">
+  <section id="stage-gallery" class="py-24 bg-linen-warm border-t border-[#e6dfd3] relative overflow-hidden scroll-mt-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
       
       <!-- 區塊標題 -->
@@ -1217,7 +1223,7 @@
 
 
   <!-- ==================== 『劇場生存者手冊』專題系列 Survival Handbook Section ==================== -->
-  <section id="handbook" class="py-24 bg-linen border-t border-[#e6dfd3]">
+  <section id="handbook" class="py-24 bg-linen border-t border-[#e6dfd3] scroll-mt-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       
       <!-- 區塊標題 -->
@@ -1259,7 +1265,7 @@
 
 
   <!-- ==================== YouTube 影音與媒體專區 Media Section ==================== -->
-  <section id="media" class="py-24 bg-forest-dark text-white relative overflow-hidden">
+  <section id="media" class="py-24 bg-forest-dark text-white relative overflow-hidden scroll-mt-20">
     <!-- 背景裝飾光束 -->
     <div class="absolute inset-0 spotlight-glow pointer-events-none"></div>
 
@@ -1324,7 +1330,7 @@
 
 
   <!-- ==================== 近期演出檔期 Schedule Section ==================== -->
-  <section id="schedule" class="py-24 bg-linen">
+  <section id="schedule" class="py-24 bg-linen scroll-mt-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       
       <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
@@ -1403,7 +1409,7 @@
 
 
   <!-- ==================== 聯絡與社群連結 Contact & Social ==================== -->
-  <section id="contact" class="py-24 bg-linen-warm border-t border-[#e6dfd3]">
+  <section id="contact" class="py-24 bg-linen-warm border-t border-[#e6dfd3] scroll-mt-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
@@ -1796,6 +1802,6 @@
 
 
   <!-- 載入主程式邏輯 -->
-  <script src="js/main.js?v=20261216_v51"></script>
+  <script src="js/main.js?v=20261228_v52"></script>
 </body>
 </html>

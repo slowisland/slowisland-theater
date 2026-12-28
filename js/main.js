@@ -3315,21 +3315,194 @@ function closeAllModals() {
 }
 window.closeAllModals = closeAllModals;
 
-// 手機漢堡選單
+// 精準平滑捲動至指定區塊（計算固定導覽列高度、防止手機版選單收合與雜訊造成跳動）
+let activeScrollCancel = null;
+
+function scrollToSection(hashOrId, event) {
+  if (!hashOrId) return;
+  const raw = String(hashOrId).trim();
+  if (raw === "#") {
+    if (event && typeof event.preventDefault === "function") event.preventDefault();
+    if (typeof closeMobileMenu === "function") closeMobileMenu();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+
+  const targetId = raw.startsWith("#") ? raw.slice(1) : raw;
+  const targetEl = document.getElementById(targetId);
+  if (!targetEl) return;
+
+  if (event && typeof event.preventDefault === "function") {
+    event.preventDefault();
+  }
+
+  // 取消前一次尚未完成的捲動校正
+  if (typeof activeScrollCancel === "function") {
+    activeScrollCancel();
+    activeScrollCancel = null;
+  }
+
+  // 先清除選單連結焦點再關閉手機選單，避免瀏覽器因隱藏焦點元素而中斷捲動
+  try {
+    if (document.activeElement && typeof document.activeElement.blur === "function") {
+      document.activeElement.blur();
+    }
+  } catch (e) {}
+
+  if (typeof closeMobileMenu === "function") {
+    closeMobileMenu();
+  }
+
+  const getHeaderOffset = () => {
+    const header = document.getElementById("site-header") || document.querySelector("header");
+    return header ? header.getBoundingClientRect().height : 80;
+  };
+
+  const computeTargetY = () => {
+    const offset = getHeaderOffset();
+    const rect = targetEl.getBoundingClientRect();
+    return Math.max(0, Math.round(rect.top + (window.pageYOffset || document.documentElement.scrollTop || 0) - offset));
+  };
+
+  // 更新網址 hash 但不觸發瀏覽器原生硬跳動
+  try {
+    if (window.history && typeof window.history.replaceState === "function") {
+      window.history.replaceState(null, "", "#" + targetId);
+    }
+  } catch (e) {}
+
+  let userTouched = false;
+  const markUserTouched = () => { userTouched = true; };
+  window.addEventListener("touchstart", markUserTouched, { passive: true, once: true });
+  window.addEventListener("wheel", markUserTouched, { passive: true, once: true });
+
+  let checkInterval = null;
+  let maxTimer = null;
+  const cleanup = () => {
+    if (checkInterval) clearInterval(checkInterval);
+    if (maxTimer) clearTimeout(maxTimer);
+    window.removeEventListener("touchstart", markUserTouched);
+    window.removeEventListener("wheel", markUserTouched);
+    activeScrollCancel = null;
+  };
+  activeScrollCancel = () => {
+    userTouched = true;
+    cleanup();
+  };
+
+  // 等待一個動畫幀確保選單關閉後立即捲動到精準座標
+  requestAnimationFrame(() => {
+    const curStartY = window.pageYOffset || document.documentElement.scrollTop || 0;
+    const firstY = computeTargetY();
+    const distance = Math.abs(firstY - curStartY);
+
+    // 長距離跨多區塊跳轉（> 2500px，常見於手機版）改用直達定位，避免高速飛掠數十張卡片造成視覺亂跳與延遲；短距離維持柔和捲動
+    const scrollBehavior = distance > 2500 ? "instant" : "smooth";
+    try {
+      window.scrollTo({ top: firstY, behavior: scrollBehavior });
+    } catch (e) {
+      window.scrollTo(0, firstY);
+    }
+
+    // 捲動靜止後確認精準貼齊導覽列下緣（防止手機網址列伸縮或圖片載入造成偏差）
+    let lastY = window.pageYOffset || document.documentElement.scrollTop || 0;
+    let stableCount = 0;
+    checkInterval = setInterval(() => {
+      if (userTouched) {
+        cleanup();
+        return;
+      }
+      const curY = window.pageYOffset || document.documentElement.scrollTop || 0;
+      if (Math.abs(curY - lastY) <= 2) {
+        stableCount++;
+        if (stableCount >= 2) {
+          cleanup();
+          const offset = getHeaderOffset();
+          const diff = targetEl.getBoundingClientRect().top - offset;
+          if (Math.abs(diff) > 16) {
+            try {
+              window.scrollTo({ top: computeTargetY(), behavior: "instant" });
+            } catch (e) {
+              window.scrollTo(0, computeTargetY());
+            }
+          }
+        }
+      } else {
+        stableCount = 0;
+        lastY = curY;
+      }
+    }, 120);
+
+    // 最多監測 1.8 秒即自動釋放，絕不長駐背景
+    maxTimer = setTimeout(cleanup, 1800);
+  });
+}
+window.scrollToSection = scrollToSection;
+
+function scrollToFeatured(event) {
+  scrollToSection("#featured", event);
+}
+window.scrollToFeatured = scrollToFeatured;
+
+function closeMobileMenu() {
+  const mobileMenu = document.getElementById("mobile-menu");
+  const backdrop = document.getElementById("mobile-menu-backdrop");
+  const toggleBtn = document.getElementById("mobile-menu-btn");
+  const iconOpen = document.getElementById("mobile-menu-icon-open");
+  const iconClose = document.getElementById("mobile-menu-icon-close");
+
+  if (mobileMenu) mobileMenu.classList.add("hidden");
+  if (backdrop) backdrop.classList.add("hidden");
+  if (toggleBtn) toggleBtn.setAttribute("aria-expanded", "false");
+  if (iconOpen) iconOpen.classList.remove("hidden");
+  if (iconClose) iconClose.classList.add("hidden");
+}
+window.closeMobileMenu = closeMobileMenu;
+
+// 手機漢堡選單與全站導覽錨點平滑捲動
 function initMobileMenu() {
   const toggleBtn = document.getElementById("mobile-menu-btn");
   const mobileMenu = document.getElementById("mobile-menu");
-  const mobileLinks = document.querySelectorAll(".mobile-nav-link");
+  const backdrop = document.getElementById("mobile-menu-backdrop");
+  const iconOpen = document.getElementById("mobile-menu-icon-open");
+  const iconClose = document.getElementById("mobile-menu-icon-close");
 
-  if (!toggleBtn || !mobileMenu) return;
+  if (toggleBtn && mobileMenu) {
+    toggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isHidden = mobileMenu.classList.contains("hidden");
+      if (isHidden) {
+        mobileMenu.classList.remove("hidden");
+        if (backdrop) backdrop.classList.remove("hidden");
+        toggleBtn.setAttribute("aria-expanded", "true");
+        if (iconOpen) iconOpen.classList.add("hidden");
+        if (iconClose) iconClose.classList.remove("hidden");
+      } else {
+        closeMobileMenu();
+      }
+    });
 
-  toggleBtn.addEventListener("click", () => {
-    mobileMenu.classList.toggle("hidden");
-  });
+    if (backdrop) {
+      backdrop.addEventListener("click", () => {
+        closeMobileMenu();
+      });
+    }
 
-  mobileLinks.forEach(link => {
-    link.addEventListener("click", () => {
-      mobileMenu.classList.add("hidden");
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeMobileMenu();
+    });
+  }
+
+  // 統一接管手機與桌面導覽列中所有站內錨點連結（#featured, #about, ...）
+  const navAnchorLinks = document.querySelectorAll('header a[href^="#"], .mobile-nav-link[href^="#"]');
+  navAnchorLinks.forEach(link => {
+    link.addEventListener("click", (e) => {
+      const href = link.getAttribute("href");
+      if (href && href.startsWith("#")) {
+        scrollToSection(href, e);
+      } else {
+        closeMobileMenu();
+      }
     });
   });
 }
@@ -3794,20 +3967,22 @@ function updateCarouselDisplay(index) {
   if (badgeEl) badgeEl.textContent = photo.categoryName;
   if (counterEl) counterEl.textContent = `${currentCarouselIndex + 1} / ${curatedStagePhotos.length}`;
 
-  // 更新縮圖高亮，並僅在縮圖容器內水平捲動，絕不干擾網頁全頁垂直視角
+  // 更新縮圖高亮，僅在輪播區塊位於視窗附近時直接調整縮圖水平捲動（避免 smooth scroll 干擾手機版全頁垂直捲動）
   const allThumbs = document.querySelectorAll(".carousel-thumb-btn");
   const strip = document.getElementById("carousel-thumbnails-strip");
+  const carouselContainer = document.getElementById("stage-carousel-container");
+  let isCarouselNearViewport = false;
+  if (carouselContainer && typeof carouselContainer.getBoundingClientRect === "function") {
+    const cRect = carouselContainer.getBoundingClientRect();
+    isCarouselNearViewport = cRect.bottom >= -100 && cRect.top <= (window.innerHeight || 800) + 100;
+  }
   allThumbs.forEach((btn, i) => {
     if (i === currentCarouselIndex) {
       btn.classList.add("active");
-      if (strip) {
+      if (strip && isCarouselNearViewport) {
         try {
           const targetLeft = btn.offsetLeft - (strip.clientWidth / 2) + (btn.clientWidth / 2);
-          if (typeof strip.scrollTo === "function") {
-            strip.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
-          } else {
-            strip.scrollLeft = Math.max(0, targetLeft);
-          }
+          strip.scrollLeft = Math.max(0, targetLeft);
         } catch (e) {}
       }
     } else {

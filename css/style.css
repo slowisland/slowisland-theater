@@ -52,6 +52,8 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
+  overflow-x: clip;
   font-family: var(--font-sans);
   background-color: var(--color-linen);
   color: var(--color-ink);
@@ -59,9 +61,20 @@ html {
 
 body {
   overflow-x: hidden;
+  overflow-x: clip;
   line-height: 1.75;
   background-color: var(--color-linen);
   position: relative;
+  /* 嚴禁對 body 套用 backdrop-filter/transform，否則會破壞全站 position: fixed 導覽列與彈窗 */
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 確保所有錨點區塊捲動時不被固定頂部導覽列遮擋 */
+section[id],
+div[id="featured-reviews"],
+div[id="featured-gallery"] {
+  scroll-margin-top: 5.5rem;
 }
 
 /* 底層金色大氣光感：使用獨立 GPU 合成層替代 background-attachment: fixed，徹底消除滾動卡頓 */
