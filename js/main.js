@@ -1432,7 +1432,7 @@ const productions = [
     ],
     photoCredit: "陳又維",
     description: "兩廳院「新人新視野」獲選作品，由王珂瑤編導。慢島劇團創立初期的標誌性突破之作，挑戰傳統劇場僅限視聽的框架，大膽將「氣味／嗅覺」引入演出，甚至在觀眾席下隱藏調香師，配合劇情即時散發相符的香氣，讓觀眾在昏暗舞台中藉由香氣、焦味、草木與潮濕氣息，觸發深層潛意識記憶。",
-    enDescription: "Selected for the National Theater & Concert Hall's 'New Aspect' series, this groundbreaking early work by Slow Island Theatre Group shattered conventional audiovisual limits by introducing olfactory storytelling. Concealed perfumers released real scents synchronized with the narrative—from delicate perfumes to burnt ashes, damp earth, and pine—awakening subconscious visceral memories.",
+    enDescription: "Selected for the National Theater & Concert Hall's 'Young Stars, New Vision' series, this groundbreaking early work by Slow Island Theatre Group shattered conventional audiovisual limits by introducing olfactory storytelling. Concealed perfumers released real scents synchronized with the narrative—from delicate perfumes to burnt ashes, damp earth, and pine—awakening subconscious visceral memories.",
     director: "王珂瑤",
     playwright: "演員共同創作 / 製作人：黎方（台北）、黃馨玉（台南）",
     cast: "台北場：藍貝芝、胡禦之、洪珮菁、鄭宜府；台南場：胡禦之、陳彥壯（壯壯）、Cleo",
