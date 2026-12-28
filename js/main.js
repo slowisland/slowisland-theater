@@ -671,8 +671,8 @@ const productions = [
     categoryName: "場域與感官實驗",
     year: "2021 晴耕雨讀小書院",
     featured: false,
-    tagline: "在獨立書店草地與書頁間，女性生命與自然花語的狂野吟唱",
-    enTagline: "A wild chant of feminine awakening and floral vitality amidst bookstore lawns and literary pages.",
+    tagline: "在草地與書頁之間，以獨舞與歌聲綻放女性狂放而柔軟的生命力",
+    enTagline: "Between grass and pages, solo dance and voice unleash the wild yet tender vitality of womanhood.",
     image: "images/狂放的花蕊.jpg",
     gallery: [
       "images/狂放的花蕊照片/257359347_10223418382221507_300265933313899992_n.jpeg",
@@ -687,8 +687,8 @@ const productions = [
       "images/狂放的花蕊照片/螢幕快照 2022-06-21 上午11.06.27.png"
     ],
     photoCredit: "慢島劇團",
-    description: "特定場域實驗演出，於龍潭獨立書店「晴耕雨讀小書院」草地與古樸院落開演。由楊維真與許淑慧主創與演出，結合自然綠意、人聲吟唱、身體舞動與樂器敲擊，在微風與書香之間綻放女性生命野性而純粹的內在覺醒。",
-    enDescription: "A site-specific experimental performance staged on the lawns and historic courtyard of Longtan's independent bookstore. Blending lush greenery, vocal chanting, dance movement, and acoustic percussion, it celebrates the wild, uninhibited awakening of womanhood nestled between gentle breezes and the scent of books.",
+    description: "特定場域實驗演出，於龍潭獨立書店「晴耕雨讀小書院」草地與古樸院落開演。分為《獨舞篇》（楊維真、許淑慧）與《女高音篇》（郭姿君、陳芷芸），結合自然綠意、當代肢體、人聲歌詠與現場樂器演奏，在微風與書香之間綻放女性生命狂放而柔軟的內在力量。",
+    enDescription: "A site-specific experimental performance staged on the lawns and courtyard of Readlander Lifestyle Bookstore in Longtan. Presented in two parts—Solo Dance (Yang Wei-Chen and Hsu Shu-Hui) and Soprano (Kuo Tzu-Chun and Chen Chih-Yun)—it weaves lush greenery, contemporary movement, vocal performance, and live music to unleash the wild yet tender vitality of womanhood amidst gentle breezes and books.",
     director: "楊維真",
     playwright: "晴耕雨讀小書院藝文沙龍 / 製作人：王珂瑤、許雅婷",
     cast: "《獨舞篇》表演者：楊維真、現場樂師：許淑慧；《女高音篇》表演者：郭姿君、現場樂師：陳芷芸",
@@ -1884,7 +1884,7 @@ const curatedStagePhotos = [
     "categoryName": "場域與感官實驗",
     "year": "2021 晴耕雨讀小書院",
     "photoCredit": "慢島劇團",
-    "caption": "獨立書店草地與書頁間，女性生命與自然花語的狂野吟唱。",
+    "caption": "在草地與書頁之間，以獨舞與歌聲綻放女性狂放而柔軟的生命力。",
     "showId": "wild-pistil"
   },
   {
